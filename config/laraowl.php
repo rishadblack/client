@@ -45,4 +45,14 @@ return [
         'timeout' => (float) env('LARAOWL_INGEST_TIMEOUT', 2.0),
         'buffer_size' => (int) env('LARAOWL_INGEST_BUFFER', 500),
     ],
+
+    // Offline outbox: when the server cannot be reached, records are kept on
+    // this machine and sent once it is online again (desktop and mobile apps).
+    'offline' => [
+        'enabled' => env('LARAOWL_OFFLINE', true),
+        'path' => env('LARAOWL_OFFLINE_PATH'), // default: storage/laraowl/outbox
+        'max_files' => (int) env('LARAOWL_OFFLINE_MAX_FILES', 1000), // oldest are dropped first
+        'retry_after' => (int) env('LARAOWL_OFFLINE_RETRY_AFTER', 60), // seconds to skip the network after a failure
+        'drain_per_request' => (int) env('LARAOWL_OFFLINE_DRAIN', 5), // kept batches sent with each successful send
+    ],
 ];
