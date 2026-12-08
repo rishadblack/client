@@ -2,6 +2,8 @@
 
 namespace Laraowl\Client\Tests\Unit;
 
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
 use Laraowl\Client\HttpIngest;
 use Laraowl\Client\Outbox;
 use Laraowl\Client\RecordsBuffer;
@@ -22,6 +24,13 @@ final class HttpIngestOfflineTest extends TestCase
 
     protected function setUp(): void
     {
+        parent::setUp();
+
+        // digest() reads config('laraowl.queue'); an empty config keeps it on the synchronous path.
+        $container = new Container;
+        $container->instance('config', new Repository);
+        Container::setInstance($container);
+
         $this->path = sys_get_temp_dir().DIRECTORY_SEPARATOR.'laraowl-ingest-'.bin2hex(random_bytes(4));
     }
 
@@ -34,6 +43,10 @@ final class HttpIngestOfflineTest extends TestCase
         }
 
         @rmdir($this->path);
+
+        Container::setInstance(null);
+
+        parent::tearDown();
     }
 
     public function test_records_are_kept_when_the_server_cannot_be_reached(): void
